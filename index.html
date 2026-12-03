@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ona Tili — TV Jonli Efir va Admin Studiyasi</title>
+  <style>
+    :root {
+      --bg-black: #05070d;
+      --bg-panel: #081120;
+      --bg-navy: #0c1f3a;
+      --bg-navy-light: #132f57;
+      --border-color: #1c3d6e;
+      --text-main: #f3f7fc;
+      --text-muted: #8ea5c4;
+      --accent-blue: #2563eb;
+      --accent-cyan: #06b6d4;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #04060b 0%, #071428 55%, #050811 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background: rgba(6, 13, 25, 0.92);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.6px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tab-btn {
+      background: var(--bg-navy);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-navy-light);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+      border-color: #60a5fa;
+      box-shadow: 0 0 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 22px 18px 50px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .studio-card {
+      background: linear-gradient(180deg, rgba(10, 24, 46, 0.92), rgba(5, 8, 15, 0.96));
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      background: #060b14;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input[type="text"]:focus,
+    .field select:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .photo-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--bg-navy);
+      color: var(--text-main);
+      border: 1px dashed #3b82f6;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .photo-upload-btn:hover {
+      background: var(--bg-navy-light);
+    }
+
+    /* Katta markaziy video oyna */
+    .stage-wrapper {
+      max-width: 960px;
+      margin: 0 auto 18px;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #1e40af;
+      background: #03050a;
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+    }
+
+    #studioCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .camera-overlay-prompt {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 10, 22, 0.84);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .camera-overlay-prompt.hidden {
+      display: none;
+    }
+
+    .camera-overlay-prompt p {
+      max-width: 460px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .controls-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-switch {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-cut {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #090d16;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.32);
+    }
+
+    .status-strip {
+      max-width: 960px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: rgba(6, 13, 26, 0.8);
+      border: 1px solid var(--border-color);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    .status-strip strong {
+      color: var(--text-main);
+    }
+
+    /* Admin paneli */
+    .admin-section {
+      background: linear-gradient(180deg, rgba(10, 24, 46, 0.92), rgba(5, 8, 15, 0.96));
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .admin-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .admin-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .admin-tools input,
+    .admin-tools select {
+      background: #060b14;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    /* Bir qatorli jadval ("Nima haqida olmoqchisiz?") */
+    .single-row-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: #050a14;
+    }
+
+    .single-row-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .single-row-table th,
+    .single-row-table td {
+      border-right: 1px solid rgba(28, 61, 110, 0.65);
+      padding: 10px 14px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .single-row-table th {
+      background: linear-gradient(90deg, #0d2344, #143666);
+      color: #dbeafe;
+      font-size: 14px;
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    .topic-cell-btn {
+      background: #0a182e;
+      color: var(--text-main);
+      border: 1px solid #23477d;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.15s ease;
+    }
+
+    .topic-cell-btn:hover {
+      background: #14325e;
+      border-color: var(--accent-cyan);
+    }
+
+    .topic-cell-btn.selected {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      color: #fff;
+      border-color: #93c5fd;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .pill-good {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .pill-warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* Mavzular bo'yicha alohida saqlangan videolar */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .topic-folder {
+      background: #060d1b;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .topic-folder-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #93c5fd;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(28, 61, 110, 0.55);
+    }
+
+    .clip-item {
+      background: #0b172d;
+      border: 1px solid #19355e;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .clip-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .clip-item video {
+      width: 100%;
+      border-radius: 8px;
+      background: #000;
+      margin-top: 8px;
+      max-height: 190px;
+    }
+
+    .clip-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .clip-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      background: #132c52;
+      color: #fff;
+      border: 1px solid #2b5696;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mini-btn:hover {
+      background: #1d427a;
+    }
+
+    .mini-btn.danger {
+      background: rgba(220, 38, 38, 0.22);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    /* Modal (1029 kod oynasi) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 12, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #0d2140, #070d19);
+      border: 1px solid #3b82f6;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-box h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-box input {
+      width: 100%;
+      background: #040811;
+      color: #fff;
+      border: 1px solid #2c5594;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 18px;
+      letter-spacing: 4px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-error {
+      color: #f87171;
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f294d;
+      color: #fff;
+      border: 1px solid var(--accent-cyan);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.25s ease;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">ONA TILI TV</div>
+      <div>
+        <h1>Jonli Efir Studiyasi &amp; Admin</h1>
+        <span>Ko‘k-qora TV format • Titrlar videoga yoziladi • Yakunlash kodi: 1029</span>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="studio">Jonli Efir</button>
+      <button class="tab-btn" data-tab="admin">Admin (<span id="savedCountBadge">0</span>)</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- JONLI EFIR BO'LIMI -->
+    <section id="view-studio" class="view active">
+      <div class="studio-card">
+        <div class="inputs-grid">
+          <div class="field">
+            <label for="topicSelect">Mavzu (yoki Admin jadvalidan tanlang)</label>
+            <select id="topicSelect"></select>
+          </div>
+          <div class="field">
+            <label for="presenterName">Boshlovchi ism-familiyasi (pastga yoziladi)</label>
+            <input type="text" id="presenterName" value="Azizbek Karimov" placeholder="Masalan: Jasur Aliyev" />
+          </div>
+          <div class="field">
+            <label for="newsTicker">Voqea tafsiloti / pastki satr matni</label>
+            <input type="text" id="newsTicker" value="Ona tilimiz sofligi va nutq madaniyati yuzasidan maxsus jonli reportaj." placeholder="Nima sodir bo‘lgani haqida yozing..." />
+          </div>
+          <div class="field">
+            <label>Boshlovchi rasmi (ixtiyoriy)</label>
+            <label class="photo-upload-btn" for="presenterPhotoInput">
+              <span>Rasm yuklash</span>
+            </label>
+            <input type="file" id="presenterPhotoInput" accept="image/*" hidden />
+          </div>
+        </div>
+
+        <div class="stage-wrapper">
+          <canvas id="studioCanvas" width="1280" height="720"></canvas>
+          <div id="cameraPrompt" class="camera-overlay-prompt">
+            <h3>Kamera tasvirini ulash</h3>
+            <p>Jonli efir va video yozish uchun kameraga ruxsat bering. Agar kamera ulanmasa ham, studiya ekrani va TV-titrlar ishlayveradi.</p>
+            <button type="button" class="btn btn-switch" id="enableCameraBtn">Kamerani yoqish</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <button type="button" class="btn btn-start" id="startLiveBtn">Jonli efirni boshlash</button>
+          <button type="button" class="btn btn-switch" id="switchCamBtn">Oldi / Orqa</button>
+          <button type="button" class="btn btn-cut" id="cutBtn" disabled>Kesish</button>
+          <button type="button" class="btn btn-stop" id="stopBtn" disabled>Yakunlash</button>
+        </div>
+
+        <div class="status-strip">
+          <div>Holat: <strong id="liveStatusText">Tayyor</strong></div>
+          <div>Kamera: <strong id="camModeText">Old kamera</strong></div>
+          <div>Davomiyligi: <strong id="timerText">00:00</strong></div>
+          <div>Kesilgan qismlar: <strong id="cutCountText">0 ta</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN BO'LIMI -->
+    <section id="view-admin" class="view">
+      <div class="admin-section">
+        <div class="admin-header">
+          <h2>Nima haqida olmoqchisiz? (100 ta mavzu — bir qator jadval)</h2>
+          <span style="font-size: 12px; color: var(--text-muted);">Mavzuni bossangiz, efir mavzusi va pastki satr avtomatik moslashadi</span>
+        </div>
+
+        <div class="admin-tools">
+          <input type="text" id="topicSearchInput" placeholder="Mavzu qidirish (masalan: ona tili, avariya...)" style="min-width: 260px;" />
+          <select id="topicFilterSelect">
+            <option value="all">Barchasi (100 ta)</option>
+            <option value="good">Yaxshi / ijobiy mavzular</option>
+            <option value="warn">Ogohlantiruvchi / og‘ir mavzular (profilaktika)</option>
+          </select>
+        </div>
+
+        <div class="single-row-table-wrap">
+          <table class="single-row-table">
+            <thead>
+              <tr>
+                <th>Nima haqida olmoqchisiz?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="singleRowTopicsContainer"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="admin-header">
+          <h2>Mavzular bo‘yicha alohida saqlangan efirlar va kesilgan qismlar</h2>
+          <button type="button" class="mini-btn danger" id="clearAllArchiveBtn">Arxivni tozalash</button>
+        </div>
+        <div id="archiveContainer" class="archive-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 1029 KOD ORQALI YAKUNLASH MODALI -->
+  <div id="codeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3>Jonli efirni yakunlash</h3>
+      <p>Efirni yakunlash va mavzu bo‘yicha saqlash uchun maxsus kodni kiriting (kod: <strong>1029</strong>).</p>
+      <input type="password" id="endCodeInput" maxlength="10" placeholder="••••" autocomplete="off" />
+      <div id="modalError" class="modal-error"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-switch" id="cancelCodeBtn">Bekor qilish</button>
+        <button type="button" class="btn btn-stop" id="confirmCodeBtn">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <video id="hiddenVideo" playsinline muted style="display:none;"></video>
+
+  <script>
+    const END_PASSCODE = "1029";
+
+    const TOPICS_100 = [
+      { id: 1, title: "O'lik haqida (xotira va dafn odoblari)", type: "warn", ticker: "Marhumlarni xotirlash, ta'ziya odoblari va jamiyatda ehtirom masalalari yuzasidan maxsus lavha." },
+      { id: 2, title: "Narkotik haqida (zarari va profilaktika)", type: "warn", ticker: "Giyohvand moddalarning inson salomatligi va kelajagiga yetkazadigan zarari haqida ogohlantirish." },
+      { id: 3, title: "Narkotik ichib o'lgani haqida (ogohlantirish lavhasi)", type: "warn", ticker: "Giyohvand vositalarni iste'mol qilish oqibatida yuz beradigan fojiali holatlarning oldini olish bo‘yicha profilaktik xabar." },
+      { id: 4, title: "Spirtli ichimlik ichib o'lgani haqida (ogohlantirish lavhasi)", type: "warn", ticker: "Alkogol mahsulotlarini suiiste'mol qilish oqibatlaridan ogohlantiruvchi ijtimoiy profilaktika lavhasi." },
+      { id: 5, title: "Ona tili haqida", type: "good", ticker: "Ona tilimizning boyligi, adabiy me'yorlar va so‘z madaniyatini asrash haqida jonli efir." },
+      { id: 6, title: "Bir kishi o'ldirilib ketgani haqida (huquqiy ogohlantirish)", type: "warn", ticker: "Jinoyatchilikka qarshi kurashish va qonun ustuvorligini ta'minlash yuzasidan rasmiy ogohlantiruvchi reportaj." },
+      { id: 7, title: "Avariya haqida", type: "warn", ticker: "Yo‘l-transport hodisalari, tezlikka rioya qilish va haydovchi-piyodalar mas'uliyati haqida xabar." },
+      { id: 8, title: "Ota-ona haqida", type: "good", ticker: "Ota-onani qadrlash, oilaviy mehr-oqibat va farzand burchi haqida samimiy suhbat." },
+      { id: 9, title: "Bir mahalla buzilayotgani haqida", type: "warn", ticker: "Mahallada olib borilayotgan rekonstruksiya va obodonlashtirish jarayonlari haqida ma'lumot." },
+      { id: 10, title: "Ustoz va murabbiylar kuni", type: "good", ticker: "Ta'lim fidoyilari — ustoz va murabbiylarga ehtirom va minnatdorlik lavhasi." },
+      { id: 11, title: "Kitobxonlik madaniyati", type: "good", ticker: "Yoshlar o‘rtasida kitob o‘qish madaniyatini oshirish va mutolaa zavqi haqida." },
+      { id: 12, title: "O‘zbek adabiyoti durdonalari", type: "good", ticker: "Alisher Navoiy, Abdulla Qodiriy va zamonaviy adiblar ijodi haqida suhbat." },
+      { id: 13, title: "To‘g‘ri yozuv (imlo) qoidalari", type: "good", ticker: "Imlo qoidalariga amal qilish va savodxonlikni oshirish bo‘yicha amaliy tavsiyalar." },
+      { id: 14, title: "Nutq madaniyati va notiqlik", type: "good", ticker: "Ravon, ta'sirchan va madaniyatli nutq tuzish sirlari haqida efir." },
+      { id: 15, title: "Do‘stlik va sadoqat", type: "good", ticker: "Haqiqiy do‘stlik, ishonch va og‘ir kunda yelkadosh bo‘lish fazilatlari." },
+      { id: 16, title: "Vatanparvarlik va fidoyilik", type: "good", ticker: "Vatan ravnaqi yo‘lida halol mehnat va fidoyilik ko‘rsatgan yurtdoshlar haqida." },
+      { id: 17, title: "Maktab hayoti va yangiliklar", type: "good", ticker: "Maktabdagi o‘quv jarayoni, darsdan tashqari tadbirlar va o‘quvchilar yutuqlari." },
+      { id: 18, title: "Sog‘lom turmush tarzi", type: "good", ticker: "Faol harakat, to‘g‘ri ovqatlanish va sog‘lom odatlarni shakllantirish." },
+      { id: 19, title: "Sport va g‘alabalar", type: "good", ticker: "Sport musobaqalari, intizom va g‘alabaga intilish ruhiyati haqida." },
+      { id: 20, title: "Tabiatni asrash va ekologiya", type: "good", ticker: "Daraxt ekish, suvni tejash va atrof-muhit tozaligini saqlash bo‘yicha chaqiriq." },
+      { id: 21, title: "Yashil makon tashabbusi", type: "good", ticker: "Hududlarni ko‘kalamzorlashtirish va ekologik madaniyatni yuksaltirish." },
+      { id: 22, title: "Suv resurslarini tejash", type: "good", ticker: "Har bir tomchi suvning qadri va tejamkor texnologiyalar haqida." },
+      { id: 23, title: "Kasb tanlash va kelajak", type: "good", ticker: "Zamonaviy kasblar, ko‘nikmalar va to‘g‘ri yo‘nalish tanlash bo‘yicha maslahatlar." },
+      { id: 24, title: "Axborot texnologiyalari va dasturlash", type: "good", ticker: "Raqamli dunyo, kodlash va ijodiy loyihalar yaratish imkoniyatlari." },
+      { id: 25, title: "Sun'iy intellekt ta'limda", type: "good", ticker: "Zamonaviy texnologiyalardan o‘qish va ijodda unumli foydalanish yo‘llari." },
+      { id: 26, title: "Kiberxavfsizlik va internet odobi", type: "warn", ticker: "Shaxsiy ma'lumotlarni himoya qilish va internet firibgarligidan saqlanish qoidalari." },
+      { id: 27, title: "Yong‘in xavfsizligi qoidalari", type: "warn", ticker: "Xonadon va jamoat joylarida yong‘inning oldini olish bo‘yicha xavfsizlik ko‘rsatmalari." },
+      { id: 28, title: "Gaz va isitish mavsumi xavfsizligi", type: "warn", ticker: "Isitish jihozlaridan to‘g‘ri foydalanish va is gazidan ehtiyot bo‘lish choralari." },
+      { id: 29, title: "Favqulodda vaziyatlarda harakatlanish", type: "warn", ticker: "Kutilmagan vaziyatlarda xotirjamlikni saqlash va xavfsizlik qoidalariga amal qilish." },
+      { id: 30, title: "Tabiiy ofatlar va tayyorgarlik", type: "warn", ticker: "Zilzila va boshqa tabiiy hodisalarga oldindan tayyor turish bo‘yicha tavsiyalar." },
+      { id: 31, title: "Suvda cho‘kishning oldini olish", type: "warn", ticker: "Cho‘milish taqiqlangan joylarda cho‘milmaslik va suvda xavfsizlik qoidalari." },
+      { id: 32, title: "Yo‘l harakati qoidalari (YHQ)", type: "good", ticker: "Piyodalar o‘tish joyi, svetofor va yo‘l belgilariga rioya qilish madaniyati." },
+      { id: 33, title: "Skuter va velosipedda xavfsizlik", type: "warn", ticker: "Shaxsiy elektr transport vositalarida harakatlanish qoidalari va ogohlantirish." },
+      { id: 34, title: "Bolalar huquqlari va himoyasi", type: "good", ticker: "Har bir bolaning xavfsiz o‘sishi, ta'lim olishi va qo‘llab-quvvatlanishi." },
+      { id: 35, title: "Oilaviy qadriyatlar", type: "good", ticker: "Oila mustahkamligi, o‘zaro hurmat va totuvlik haqida lavha." },
+      { id: 36, title: "Buvilar va bobolar duosi", type: "good", ticker: "Nuroniylar tajribasi, hikmatli so‘zlari va avlodlar davomiyligi." },
+      { id: 37, title: "Milliy liboslar va an'analar", type: "good", ticker: "Milliy kiyimlar, urf-odatlar va tarixiy merosimizning go‘zalligi." },
+      { id: 38, title: "Navro‘z — yangilanish bayrami", type: "good", ticker: "Bahor, yangilanish, sumalak va mehr-muruvvat ayyomi haqida." },
+      { id: 39, title: "Mustaqillik bayrami", type: "good", ticker: "Mustaqillik yillarida erishilgan yutuqlar va bunyodkorlik ishlari." },
+      { id: 40, title: "Konstitutsiya va qonunlar", type: "good", ticker: "Huquq va burchlar, adolat va qonun oldida tenglik tamoyillari." },
+      { id: 41, title: "Halollik va adolat", type: "good", ticker: "Halol mehnat, to‘g‘riso‘zlik va jamiyatda ishonch muhiti." },
+      { id: 42, title: "Korrupsiyaga qarshi kurash", type: "warn", ticker: "Shaffoflik, halollik va qonunbuzarlikka yo‘l qo‘ymaslik bo‘yicha targ‘ibot." },
+      { id: 43, title: "Tadbirkorlik va biznes g‘oyalar", type: "good", ticker: "Mahalliy tadbirkorlik, yangi ish o‘rinlari va iqtisodiy tashabbuslar." },
+      { id: 44, title: "Moliyaviy savodxonlik", type: "good", ticker: "Byudjetni rejalashtirish, jamg‘arish va oqilona xarajat qilish." },
+      { id: 45, title: "Qishloq xo‘jaligi va hosil", type: "good", ticker: "Dehqonchilik, bog‘dorchilik va mo‘l hosil yetishtirish sirlari." },
+      { id: 46, title: "Hunarmandchilik san'ati", type: "good", ticker: "Kulolchilik, zardo‘zlik, yog‘och o‘ymakorligi va ustalar mehnati." },
+      { id: 47, title: "Musiqa va san'at olami", type: "good", ticker: "Maqom, milliy cholg‘ular va yosh iste'dodlar ijodi." },
+      { id: 48, title: "Teatr va kino san'ati", type: "good", ticker: "Sahna madaniyati, aktyorlik mahorati va mazmunli filmlar." },
+      { id: 49, title: "Tasviriy san'at va rangtasvir", type: "good", ticker: "Rassomchilik, ko‘rgazmalar va ranglar orqali ifoda." },
+      { id: 50, title: "Xalq og‘zaki ijodi va maqollar", type: "good", ticker: "Xalq maqollari, topishmoqlar va ertaklarning tarbiyaviy ahamiyati." },
+      { id: 51, title: "Frazeologizmlar va iboralar", type: "good", ticker: "Ona tilimizdagi jonli iboralar va ularni o‘rinli qo‘llash." },
+      { id: 52, title: "Shevalar va adabiy til", type: "good", ticker: "Hududiy shevalar rang-barangligi va adabiy til me'yorlari." },
+      { id: 53, title: "Xorijiy tillarni o‘rganish", type: "good", ticker: "Ona tilini bilgan holda xorijiy tillarni o‘rganishning afzalliklari." },
+      { id: 54, title: "Tarjima san'ati", type: "good", ticker: "Badiiy va ilmiy tarjimada ma'no nozikliklarini saqlash." },
+      { id: 55, title: "Jurnalistika va axborot madaniyati", type: "good", ticker: "Xolis, tekshirilgan va mas'uliyatli axborot tarqatish qoidalari." },
+      { id: 56, title: "Yolg‘on axborot (feyk)lardan saqlanish", type: "warn", ticker: "Ijtimoiy tarmoqlardagi tasdiqlanmagan xabarlarga ishonmaslik va tekshirish." },
+      { id: 57, title: "Ijtimoiy tarmoqlarda vaqt boshqaruvi", type: "warn", ticker: "Telefonga ortiqcha vaqt sarflashning oldini olish va foydali mashg‘ulotlar." },
+      { id: 58, title: "Uyqu gigiyenasi va dam olish", type: "good", ticker: "Sog‘lom uyqu, kun tartibi va ruhiy tetiklikni saqlash." },
+      { id: 59, title: "Ruhiy salomatlik va stressni yengish", type: "good", ticker: "Hissiy muvozanat, o‘zaro qo‘llab-quvvatlash va xotirjamlik." },
+      { id: 60, title: "Volontyorlik va xayriya ishlari", type: "good", ticker: "Ko‘ngillilar harakati, yordamga muhtojlarga ko‘mak va saxovat." },
+      { id: 61, title: "Mahalla birdamligi", type: "good", ticker: "Hasharlar, qo‘shnichilik odobi va ahil mahalla muhiti." },
+      { id: 62, title: "Shahar infratuzilmasi va yo‘llar", type: "good", ticker: "Yangi yo‘llar, ko‘priklar va jamoat transporti qulayliklari." },
+      { id: 63, title: "Qurilish va yangi binolar", type: "good", ticker: "Zamonaviy shaharsozlik, sifatli qurilish va xavfsizlik talablari." },
+      { id: 64, title: "Uy-joy kommunal xizmatlari", type: "warn", ticker: "Kommunal xizmatlar sifati, hisob-kitob va muammolarni hal etish." },
+      { id: 65, title: "Energiya tejamkorligi", type: "good", ticker: "Elektr energiyasini tejash va muqobil manbalardan foydalanish." },
+      { id: 66, title: "Chiqindilarni saralash va qayta ishlash", type: "good", ticker: "Maishiy chiqindilarni kamaytirish va ikkilamchi xomashyo." },
+      { id: 67, title: "Havo ifloslanishining oldini olish", type: "warn", ticker: "Atmosfera havosini toza saqlash va ekologik nazorat masalalari." },
+      { id: 68, title: "Qizil kitobga kirgan jonivorlar", type: "good", ticker: "Noyob hayvonot dunyosini muhofaza qilish va bioxilma-xillik." },
+      { id: 69, title: "O‘rmonlar va qo‘riqxonalar", type: "good", ticker: "Tabiiy qo‘riqxonalar ahamiyati va o‘simlik dunyosini asrash." },
+      { id: 70, title: "Turizm va sayohat", type: "good", ticker: "Tarixiy shaharlar, sayyohlik marshrutlari va mehmondo‘stlik." },
+      { id: 71, title: "Arxeologiya va qadimiy yodgorliklar", type: "good", ticker: "Qadimiy shaharlar, obidalar va tarixiy topilmalar." },
+      { id: 72, title: "Muzeylar va tarixiy xotira", type: "good", ticker: "Muzey eksponatlari va o‘tmish saboqlari bilan tanishuv." },
+      { id: 73, title: "Ilm-fan va kashfiyotlar", type: "good", ticker: "Ilmiy izlanishlar, laboratoriyalar va yangi ixtirolar." },
+      { id: 74, title: "Astronomiya va koinot", type: "good", ticker: "Sayyoralar, yulduzlar va fazoviy kuzatuvlar haqida." },
+      { id: 75, title: "Matematika va mantiqiy fikrlash", type: "good", ticker: "Mantiqiy masalalar, tafakkur tezligi va amaliy matematika." },
+      { id: 76, title: "Tarixiy shaxslar va sarkardalar", type: "good", ticker: "Buyuk bobolarimizning davlatchilik va madaniyatdagi o‘rni." },
+      { id: 77, title: "Olimpiada g‘oliblari", type: "good", ticker: "Fan va sport olimpiadalarida muvaffaqiyat qozongan yoshlar." },
+      { id: 78, title: "Yosh ixtirochilar va startaplar", type: "good", ticker: "Talabalar va o‘quvchilarning innovatsion startap loyihalari." },
+      { id: 79, title: "Tibbiyot va shifokorlar mehnati", type: "good", ticker: "Salomatlik posbonlari, emlash va kasalliklar profilaktikasi." },
+      { id: 80, title: "Toza ichimlik suvi va sanitariya", type: "good", ticker: "Gigiyena qoidalari va toza suv ta'minotining ahamiyati." },
+      { id: 81, title: "Tamaki va veyp zararidan ogohlantirish", type: "warn", ticker: "Chekish va elektron sigaretlarning o‘pka hamda yurakka zarari haqida." },
+      { id: 82, title: "Qimor va noqonuniy o‘yinlar zarari", type: "warn", ticker: "Onlayn o‘yin va tavakkalchilikning moliyaviy hamda ruhiy oqibatlari." },
+      { id: 83, title: "Huquqbuzarliklar profilaktikasi", type: "warn", ticker: "Yoshlar o‘rtasida huquqbuzarliklarning oldini olish va huquqiy ong." },
+      { id: 84, title: "Mehnat xavfsizligi va muhofazasi", type: "warn", ticker: "Ish joylarida xavfsizlik talablari va himoya vositalaridan foydalanish." },
+      { id: 85, title: "Elektr tokidan ehtiyot bo‘lish", type: "warn", ticker: "Elektr simlari va jihozlari bilan ishlashda xavfsizlik qoidalari." },
+      { id: 86, title: "Balandlikda va qurilishda xavfsizlik", type: "warn", ticker: "Balandlikda ishlashda sug‘urta va texnika xavfsizligi talablari." },
+      { id: 87, title: "Oziq-ovqat xavfsizligi va yaroqlilik muddati", type: "warn", ticker: "Mahsulotlarning saqlash sharoiti va yaroqlilik muddatini tekshirish." },
+      { id: 88, title: "Mavsumiy kasalliklar profilaktikasi", type: "warn", ticker: "Kuz-qish va bahor mavsumida shamollash hamda infeksiyalardan saqlanish." },
+      { id: 89, title: "Imkoniyati cheklangan insonlarni qo‘llab-quvvatlash", type: "good", ticker: "Inklyuziv muhit, teng imkoniyatlar va ijtimoiy hamjihatlik." },
+      { id: 90, title: "Ayollarning jamiyatdagi o‘rni", type: "good", ticker: "Ta'lim, fan, tadbirkorlik va oiladagi faol ayollar haqida." },
+      { id: 91, title: "Yoshlar siyosati va imkoniyatlar", type: "good", ticker: "Yoshlarni qo‘llab-quvvatlash dasturlari, grantlar va to‘garaklar." },
+      { id: 92, title: "Xalqaro hamkorlik va madaniy almashinuv", type: "good", ticker: "Xorijiy davlatlar bilan madaniy, ta'limiy va iqtisodiy aloqalar." },
+      { id: 93, title: "Shahar tozaligi va obodonlashtirish", type: "good", ticker: "Ko‘chalar, xiyobonlar va jamoat joylarini ozoda saqlash." },
+      { id: 94, title: "Jamoat transporti madaniyati", type: "good", ticker: "Avtobus va metroda o‘zaro hurmat, yo‘l haqi va tartib-intizom." },
+      { id: 95, title: "Kutubxonalar va elektron resurslar", type: "good", ticker: "Zamonaviy kutubxonalar, elektron kitoblar va bilim manbalari." },
+      { id: 96, title: "Ilmiy-ommabop maqolalar yozish", type: "good", ticker: "Fikrni aniq, dalilli va ravon bayon etish usullari." },
+      { id: 97, title: "Insho va esse yozish sirlari", type: "good", ticker: "Kirish, asosiy qism va xulosani mantiqiy bog‘lash bo‘yicha dars." },
+      { id: 98, title: "Badiiy o‘qish va ifodali nutq", type: "good", ticker: "She'r va nasriy parchalarni ohang, urg‘u va his bilan o‘qish." },
+      { id: 99, title: "O‘quv yili yakuni va sarhisob", type: "good", ticker: "Yil davomida o‘rganilgan bilimlar, natijalar va yangi rejalar." },
+      { id: 100, title: "Yangi maqsadlar sari qadam", type: "good", ticker: "Kelajakka ishonch, doimiy o‘sish va ezgu intilishlar haqida yakuniy efir." }
+    ];
+
+    const state = {
+      selectedTopicId: 5,
+      facingMode: "user",
+      stream: null,
+      cameraReady: false,
+      isRecording: false,
+      mediaRecorder: null,
+      recordedChunks: [],
+      sessionCutIndex: 0,
+      secondsElapsed: 0,
+      timerInterval: null,
+      presenterPhoto: null,
+      savedItems: []
+    };
+
+    const topicSelect = document.getElementById("topicSelect");
+    const presenterNameInput = document.getElementById("presenterName");
+    const newsTickerInput = document.getElementById("newsTicker");
+    const presenterPhotoInput = document.getElementById("presenterPhotoInput");
+    const canvas = document.getElementById("studioCanvas");
+    const ctx = canvas.getContext("2d");
+    const hiddenVideo = document.getElementById("hiddenVideo");
+    const cameraPrompt = document.getElementById("cameraPrompt");
+    const enableCameraBtn = document.getElementById("enableCameraBtn");
+    const startLiveBtn = document.getElementById("startLiveBtn");
+    const switchCamBtn = document.getElementById("switchCamBtn");
+    const cutBtn = document.getElementById("cutBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const liveStatusText = document.getElementById("liveStatusText");
+    const camModeText = document.getElementById("camModeText");
+    const timerText = document.getElementById("timerText");
+    const cutCountText = document.getElementById("cutCountText");
+    const singleRowTopicsContainer = document.getElementById("singleRowTopicsContainer");
+    const topicSearchInput = document.getElementById("topicSearchInput");
+    const topicFilterSelect = document.getElementById("topicFilterSelect");
+    const archiveContainer = document.getElementById("archiveContainer");
+    const savedCountBadge = document.getElementById("savedCountBadge");
+    const codeModal = document.getElementById("codeModal");
+    const endCodeInput = document.getElementById("endCodeInput");
+    const modalError = document.getElementById("modalError");
+    const cancelCodeBtn = document.getElementById("cancelCodeBtn");
+    const confirmCodeBtn = document.getElementById("confirmCodeBtn");
+    const clearAllArchiveBtn = document.getElementById("clearAllArchiveBtn");
+    const toastEl = document.getElementById("toast");
+
+    let tickerOffset = 0;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function getCurrentTopic() {
+      return TOPICS_100.find(t => t.id === state.selectedTopicId) || TOPICS_100[4];
+    }
+
+    function selectTopic(topicId, updateTicker = true) {
+      const found = TOPICS_100.find(t => t.id === Number(topicId));
+      if (!found) return;
+      state.selectedTopicId = found.id;
+      topicSelect.value = String(found.id);
+      if (updateTicker) {
+        newsTickerInput.value = found.ticker;
+      }
+      renderSingleRowTopics();
+    }
+
+    function populateTopicSelect() {
+      topicSelect.innerHTML = TOPICS_100.map(t =>
+        `<option value="${t.id}">${t.id}. ${escapeHtml(t.title)}</option>`
+      ).join("");
+      topicSelect.value = String(state.selectedTopicId);
+    }
+
+    function renderSingleRowTopics() {
+      const q = topicSearchInput.value.trim().toLowerCase();
+      const filterType = topicFilterSelect.value;
+
+      const filtered = TOPICS_100.filter(t => {
+        const matchesType = filterType === "all" || t.type === filterType;
+        const matchesQuery = !q || t.title.toLowerCase().includes(q) || String(t.id).includes(q);
+        return matchesType && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        singleRowTopicsContainer.innerHTML = `<span style="color: var(--text-muted); font-size: 13px;">Mos mavzu topilmadi.</span>`;
+        return;
+      }
+
+      singleRowTopicsContainer.innerHTML = filtered.map(t => {
+        const isSelected = t.id === state.selectedTopicId;
+        const badgeClass = t.type === "good" ? "pill-good" : "pill-warn";
+        const badgeText = t.type === "good" ? "YAXSHI" : "OGOHLANTIRISH";
+        return `
+          <button type="button" class="topic-cell-btn ${isSelected ? "selected" : ""}" data-topic-id="${t.id}" style="margin-right: 8px;">
+            <span>${t.id}. ${escapeHtml(t.title)}</span>
+            <span class="pill ${badgeClass}">${badgeText}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function initCamera(facing = state.facingMode) {
+      try {
+        if (state.stream) {
+          state.stream.getTracks().forEach(tr => tr.stop());
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: true
+        });
+        state.stream = stream;
+        state.facingMode = facing;
+        hiddenVideo.srcObject = stream;
+        await hiddenVideo.play();
+        state.cameraReady = true;
+        cameraPrompt.classList.add("hidden");
+        camModeText.textContent = facing === "user" ? "Old kamera" : "Orqa kamera";
+        showToast(facing === "user" ? "Old kamera yoqildi" : "Orqa kamera yoqildi");
+      } catch (err) {
+        state.cameraReady = false;
+        cameraPrompt.classList.remove("hidden");
+        camModeText.textContent = "Kamera ulanmagan (Studiyaviy rejim)";
+        showToast("Kamera ruxsati berilmadi yoki qurilma topilmadi");
+      }
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      state.secondsElapsed = 0;
+      timerText.textContent = "00:00";
+      state.timerInterval = setInterval(() => {
+        state.secondsElapsed += 1;
+        timerText.textContent = formatTimer(state.secondsElapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(state.timerInterval);
+    }
+
+    function drawStudioFrame() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const topic = getCurrentTopic();
+      const presenter = presenterNameInput.value.trim() || "Boshlovchi";
+      const tickerMsg = newsTickerInput.value.trim() || topic.ticker;
+
+      // Fon (ko'k-qora studiya)
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#050b16");
+      grad.addColorStop(0.55, "#0a1e3d");
+      grad.addColorStop(1, "#04070e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (state.cameraReady && hiddenVideo.readyState >= 2) {
+        ctx.save();
+        if (state.facingMode === "user") {
+          ctx.translate(w, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(hiddenVideo, 0, 0, w, h);
+        ctx.restore();
+      } else {
+        // Dekorativ studiya halqalari
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2 - 30, 140, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#93c5fd";
+        ctx.font = "700 34px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ONA TILI — JONLI EFIR STUDIYASI", w / 2, h / 2 - 35);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "500 22px Segoe UI, sans-serif";
+        ctx.fillText(`Mavzu: ${topic.title}`, w / 2, h / 2 + 15);
+      }
+
+      // Yuqori chap: JONLI EFIR belgisi
+      ctx.textAlign = "left";
+      ctx.fillStyle = state.isRecording ? "#dc2626" : "#1e3a8a";
+      roundRect(ctx, 28, 24, state.isRecording ? 230 : 180, 44, 10);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(50, 46, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "800 18px Segoe UI, sans-serif";
+      ctx.fillText(
+        state.isRecording ? `JONLI EFIR  ${formatTimer(state.secondsElapsed)}` : "EFIR TAYYOR",
+        66,
+        52
+      );
+
+      // Yuqori o'ng: Mavzu yorlig'i
+      const topicLabel = `${topic.id}. ${topic.title}`;
+      ctx.font = "700 17px Segoe UI, sans-serif";
+      const labelWidth = Math.min(w - 290, ctx.measureText(topicLabel).width + 32);
+      ctx.fillStyle = "rgba(7, 17, 34, 0.88)";
+      roundRect(ctx, w - labelWidth - 28, 24, labelWidth, 44, 10);
+      ctx.fill();
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillText(topicLabel, w - labelWidth - 12, 52, labelWidth - 24);
+
+      // Boshlovchi rasmi (agar yuklangan bo'lsa)
+      if (state.presenterPhoto) {
+        const boxSize = 110;
+        const bx = w - boxSize - 28;
+        const by = h - boxSize - 132;
+        ctx.save();
+        roundRect(ctx, bx, by, boxSize, boxSize, 14);
+        ctx.clip();
+        ctx.drawImage(state.presenterPhoto, bx, by, boxSize, boxSize);
+        ctx.restore();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        roundRect(ctx, bx, by, boxSize, boxSize, 14);
+        ctx.stroke();
+      }
+
+      // Pastki TV-titr: Ism-familiya + nima sodir bo'lgani (yuguruvchi satr)
+      const lowerThirdY = h - 116;
+      // Ism-familiya lentasi
+      ctx.fillStyle = "#0b254a";
+      roundRect(ctx, 28, lowerThirdY - 38, Math.min(w - 56, 520), 36, 8);
+      ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(28, lowerThirdY - 38, 8, 36);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 19px Segoe UI, sans-serif";
+      ctx.fillText(presenter.toUpperCase(), 48, lowerThirdY - 14, 480);
+
+      // Voqea haqida pastki chiziq (yuguruvchi matn)
+      ctx.fillStyle = "rgba(4, 9, 18, 0.94)";
+      ctx.fillRect(0, h - 76, w, 76);
+
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(0, h - 76, 170, 76);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 17px Segoe UI, sans-serif";
+      ctx.fillText("VOQEA / XABAR", 20, h - 32);
+
+      // Yuguruvchi matn (videoga ham muhrlanib tushadi)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(180, h - 76, w - 196, 76);
+      ctx.clip();
+
+      const fullTicker = `${tickerMsg}     •     Mavzu: ${topic.title}     •     Boshlovchi: ${presenter}`;
+      ctx.font = "700 21px Segoe UI, sans-serif";
+      const textWidth = ctx.measureText(fullTicker).width;
+      tickerOffset = (tickerOffset + 2.4) % (textWidth + 140);
+
+      const startX = (w - 180) - tickerOffset + 180;
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(fullTicker, startX, h - 31);
+      ctx.restore();
+
+      requestAnimationFrame(drawStudioFrame);
+    }
+
+    function roundRect(context, x, y, width, height, radius) {
+      context.beginPath();
+      context.moveTo(x + radius, y);
+      context.arcTo(x + width, y, x + width, y + height, radius);
+      context.arcTo(x + width, y + height, x, y + height, radius);
+      context.arcTo(x, y + height, x, y, radius);
+      context.arcTo(x, y, x + width, y, radius);
+      context.closePath();
+    }
+
+    function createMediaRecorder() {
+      const canvasStream = canvas.captureStream(30);
+      if (state.stream) {
+        const audioTracks = state.stream.getAudioTracks();
+        audioTracks.forEach(track => canvasStream.addTrack(track));
+      }
+
+      const mimeCandidates = [
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+      let chosenMime = "";
+      for (const m of mimeCandidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) {
+          chosenMime = m;
+          break;
+        }
+      }
+
+      const recorder = chosenMime
+        ? new MediaRecorder(canvasStream, { mimeType: chosenMime })
+        : new MediaRecorder(canvasStream);
+
+      state.recordedChunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          state.recordedChunks.push(e.data);
+        }
+      };
+      return recorder;
+    }
+
+    function startLive() {
+      if (state.isRecording) return;
+      if (!window.MediaRecorder) {
+        showToast("Brauzer video yozishni qo‘llab-quvvatlamaydi");
+        return;
+      }
+
+      state.sessionCutIndex = 0;
+      cutCountText.textContent = "0 ta";
+      state.mediaRecorder = createMediaRecorder();
+      state.mediaRecorder.start(250);
+      state.isRecording = true;
+
+      startLiveBtn.disabled = true;
+      cutBtn.disabled = false;
+      stopBtn.disabled = false;
+      liveStatusText.textContent = "Jonli efir ketmoqda...";
+      startTimer();
+      showToast("Jonli efir boshlandi!");
+    }
+
+    function cutSegment() {
+      if (!state.isRecording || !state.mediaRecorder) return;
+
+      const topic = getCurrentTopic();
+      const presenter = presenterNameInput.value.trim() || "Boshlovchi";
+      const tickerMsg = newsTickerInput.value.trim() || topic.ticker;
+      const cutNumber = ++state.sessionCutIndex;
+      cutCountText.textContent = `${cutNumber} ta`;
+
+      const currentRecorder = state.mediaRecorder;
+      currentRecorder.onstop = () => {
+        if (state.recordedChunks.length > 0) {
+          const blob = new Blob(state.recordedChunks, { type: "video/webm" });
+          saveToArchive({
+            id: Date.now() + "-" + cutNumber,
+            topicId: topic.id,
+            topicTitle: topic.title,
+            kind: `Kesilgan qism #${cutNumber}`,
+            presenter,
+            tickerMsg,
+            duration: formatTimer(state.secondsElapsed),
+            createdAt: new Date().toLocaleString("uz-UZ"),
+            url: URL.createObjectURL(blob)
+          });
+          showToast(`Kesilgan qism #${cutNumber} Admin paneliga saqlandi`);
+        }
+      };
+
+      currentRecorder.stop();
+
+      // Efirni davom ettirish uchun yangi recorder ishga tushadi
+      if (state.isRecording) {
+        state.mediaRecorder = createMediaRecorder();
+        state.mediaRecorder.start(250);
+      }
+    }
+
+    function openEndModal() {
+      if (!state.isRecording) return;
+      modalError.textContent = "";
+      endCodeInput.value = "";
+      codeModal.classList.add("open");
+      setTimeout(() => endCodeInput.focus(), 50);
+    }
+
+    function closeEndModal() {
+      codeModal.classList.remove("open");
+    }
+
+    function finalizeRecordingWithCode() {
+      const entered = endCodeInput.value.trim();
+      if (entered !== END_PASSCODE) {
+        modalError.textContent = "Kod noto‘g‘ri! Yakunlash uchun 1029 kodini kiriting.";
+        return;
+      }
+
+      closeEndModal();
+      state.isRecording = false;
+      stopTimer();
+
+      startLiveBtn.disabled = false;
+      cutBtn.disabled = true;
+      stopBtn.disabled = true;
+      liveStatusText.textContent = "Yakunlandi va saqlandi";
+
+      const topic = getCurrentTopic();
+      const presenter = presenterNameInput.value.trim() || "Boshlovchi";
+      const tickerMsg = newsTickerInput.value.trim() || topic.ticker;
+
+      if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+        state.mediaRecorder.onstop = () => {
+          if (state.recordedChunks.length > 0) {
+            const blob = new Blob(state.recordedChunks, { type: "video/webm" });
+            saveToArchive({
+              id: Date.now() + "-full",
+              topicId: topic.id,
+              topicTitle: topic.title,
+              kind: "To‘liq jonli efir",
+              presenter,
+              tickerMsg,
+              duration: formatTimer(state.secondsElapsed),
+              createdAt: new Date().toLocaleString("uz-UZ"),
+              url: URL.createObjectURL(blob)
+            });
+          }
+          renderArchive();
+          showToast(`Efir "${topic.title}" mavzusida saqlandi!`);
+        };
+        state.mediaRecorder.stop();
+      } else {
+        renderArchive();
+      }
+    }
+
+    function saveToArchive(item) {
+      state.savedItems.unshift(item);
+      savedCountBadge.textContent = String(state.savedItems.length);
+      renderArchive();
+    }
+
+    function renderArchive() {
+      savedCountBadge.textContent = String(state.savedItems.length);
+
+      if (!state.savedItems.length) {
+        archiveContainer.innerHTML = `
+          <div class="topic-folder">
+            <p style="color: var(--text-muted); font-size: 13px;">
+              Hali efir saqlanmagan. Jonli efir olib, <strong>1029</strong> kodi bilan yakunlasangiz, har bir mavzu bo‘yicha alohida shu yerda ko‘rinadi.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Har bir mavzuni alohida guruhlash
+      const grouped = new Map();
+      for (const item of state.savedItems) {
+        const key = `${item.topicId}. ${item.topicTitle}`;
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(item);
+      }
+
+      archiveContainer.innerHTML = Array.from(grouped.entries()).map(([folderName, items]) => `
+        <div class="topic-folder">
+          <div class="topic-folder-title">
+            <span>${escapeHtml(folderName)}</span>
+            <span class="pill pill-good">${items.length} ta</span>
+          </div>
+          ${items.map(it => `
+            <div class="clip-item">
+              <div class="clip-meta">
+                <strong>${escapeHtml(it.kind)}</strong>
+                <span>${escapeHtml(it.duration)} • ${escapeHtml(it.createdAt)}</span>
+              </div>
+              <div style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">
+                Boshlovchi: <strong>${escapeHtml(it.presenter)}</strong>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                Xabar: ${escapeHtml(it.tickerMsg)}
+              </div>
+              <video src="${it.url}" controls playsinline></video>
+              <div class="clip-actions">
+                <a class="mini-btn" href="${it.url}" download="${sanitizeFilename(folderName)}-${sanitizeFilename(it.kind)}.webm">Yuklab olish</a>
+                <button type="button" class="mini-btn danger" data-delete-id="${it.id}">O‘chirish</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function sanitizeFilename(str) {
+      return str.toLowerCase().replace(/[^a-z0-9а-яёўқғҳ]+/gi, "_").replace(/^_|_$/g, "").slice(0, 40) || "video";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Tab almashish
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`view-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    topicSelect.addEventListener("change", (e) => selectTopic(e.target.value, true));
+    topicSearchInput.addEventListener("input", renderSingleRowTopics);
+    topicFilterSelect.addEventListener("change", renderSingleRowTopics);
+
+    singleRowTopicsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".topic-cell-btn");
+      if (!btn) return;
+      selectTopic(btn.dataset.topicId, true);
+      showToast(`Tanlandi: ${getCurrentTopic().title}`);
+    });
+
+    presenterPhotoInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.presenterPhoto = img;
+          showToast("Boshlovchi rasmi qo‘shildi");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    enableCameraBtn.addEventListener("click", () => initCamera(state.facingMode));
+    startLiveBtn.addEventListener("click", startLive);
+    switchCamBtn.addEventListener("click", () => {
+      const nextFacing = state.facingMode === "user" ? "environment" : "user";
+      initCamera(nextFacing);
+    });
+    cutBtn.addEventListener("click", cutSegment);
+    stopBtn.addEventListener("click", openEndModal);
+    cancelCodeBtn.addEventListener("click", closeEndModal);
+    confirmCodeBtn.addEventListener("click", finalizeRecordingWithCode);
+    endCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") finalizeRecordingWithCode();
+    });
+
+    archiveContainer.addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-delete-id]");
+      if (!delBtn) return;
+      const id = delBtn.dataset.deleteId;
+      state.savedItems = state.savedItems.filter(it => it.id !== id);
+      renderArchive();
+      showToast("Video o‘chirildi");
+    });
+
+    clearAllArchiveBtn.addEventListener("click", () => {
+      state.savedItems = [];
+      renderArchive();
+      showToast("Arxiv tozalandi");
+    });
+
+    // Boshlash
+    populateTopicSelect();
+    selectTopic(5, true);
+    renderArchive();
+    initCamera("user");
+    drawStudioFrame();
+  </script>
+</body>
+</html>
